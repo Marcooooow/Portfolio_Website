@@ -1,0 +1,332 @@
+/* ==========================================================================
+   Tokens
+   Metallic foil uses polished tin in dark mode and champagne gold on warm ivory in light mode.
+   A translucent prism layer, specular sheen and glint add holographic color to each metal.
+   foil.js moves --ph / --pv / --gl; every foil surface reads them. Change the palette here, nowhere else.
+   ========================================================================== */
+:root{
+  --gut:clamp(1.25rem,5vw,2rem);--nav-h:3.6rem;
+  /* One radius rule: controls are pills, containers are --r-box, media inside a container is --r-in. */
+  --r-ctl:999px;--r-box:14px;--r-in:8px;
+  --display:"EB Garamond",Georgia,serif;--body:"EB Garamond",Georgia,serif;
+
+  --bg:#07080B;--surface:#0E1016;--surface-2:#151822;
+  --ink:#C9CDD6;--head:#EEF0F4;--mute:#8F95A3;
+  --line:rgba(205,212,228,.14);--line-2:rgba(205,212,228,.28);
+  --accent:#DDE1EB;--on-fill:#0A0B10;--edge:rgba(255,255,255,.4);--rose:#FF8FA8;
+  --lift:0 16px 36px -16px rgba(0,0,0,.85);--scrim:rgba(4,5,8,.72);
+
+  /* Pastel foil. Fills, washes and glints use --p*. Text and hairlines use --f*, which equal --p* in dark. */
+  --p0:#E9E2FF;--p1:#FF9ED8;--p2:#FFB98A;--p3:#FFF08F;--p4:#92F5C6;--p5:#72E6FF;--p6:#94A8FF;--p7:#CBA3FF;
+  --f0:var(--p0);--f1:var(--p1);--f2:var(--p2);--f3:var(--p3);--f4:var(--p4);--f5:var(--p5);--f6:var(--p6);--f7:var(--p7);
+  --spark-t:rgba(255,255,255,.96);--spark-f:rgba(255,255,255,.88);--ridge:rgba(255,255,255,.58);--wash:.3;
+  /* Polished tin: deep pewter between tight, bright specular bands. */
+  --foil-metal:linear-gradient(112deg,#545B66 0%,#F9FCFF 7%,#AEB7C3 13%,#FFFFFF 18%,#77818E 29%,#EAF0F6 34%,#525A66 45%,#D8E0E8 52%,#65707D 64%,#FFFFFF 75%,#8D97A4 85%,#F5F8FC 93%,#545B66 100%);
+  --metal-prism:repeating-linear-gradient(calc(106deg + var(--pv)*.42deg),rgba(255,118,183,.04) 0px,rgba(255,118,183,.17) 38px,rgba(108,231,239,.06) 82px,rgba(167,139,255,.19) 126px,rgba(255,227,142,.07) 170px,rgba(255,118,183,.04) 216px);
+  color-scheme:dark;
+}
+[data-theme=light]{
+  --bg:#F7F5EF;--surface:#FFFEFA;--surface-2:#F0ECDF;
+  --ink:#303039;--head:#20212A;--mute:#66645F;
+  --line:rgba(75,65,43,.14);--line-2:rgba(75,65,43,.28);
+  --accent:#846317;--on-fill:#24231F;--edge:#B69442;--rose:#A9445C;
+  --lift:0 18px 40px -18px rgba(74,61,33,.26);--scrim:rgba(35,32,25,.5);
+
+  /* Champagne gold, deepened for legibility against the warm ivory paper. */
+  --f0:#5B3FD6;--f1:#C2288F;--f2:#C94B0C;--f3:#9A6F08;--f4:#177F57;--f5:#0B809C;--f6:#3552D1;--f7:#7544DB;
+  --foil-metal:linear-gradient(112deg,#75520F 0%,#D6B454 8%,#8A671D 15%,#F7EAB8 21%,#6F531A 32%,#DCC16E 39%,#88651C 49%,#F5E5AD 55%,#96712A 67%,#E3C66E 75%,#74561B 86%,#F2E4B8 93%,#75520F 100%);
+  --metal-prism:repeating-linear-gradient(calc(106deg + var(--pv)*.42deg),rgba(227,88,132,.08) 0px,rgba(227,88,132,.19) 38px,rgba(66,166,173,.08) 82px,rgba(122,94,194,.18) 126px,rgba(223,180,73,.1) 170px,rgba(227,88,132,.08) 216px);
+  --spark-t:rgba(255,255,255,.78);--spark-f:rgba(255,255,255,.9);--ridge:rgba(255,255,255,.6);--wash:.2;
+  color-scheme:light;
+}
+:root,
+h1,h2,h3,nav,.btn,.chip,.card,.cert,dialog,section>.wrap,footer>.wrap,.links a,.rail i{
+  /* Foil is one infinite repeating gradient (no tiles, so no seams) plus a sheen and a glint.
+     Offsets are in pixels, 8px per phase unit, so the drift is the same speed on a heading and on a wide hairline.
+     --ey (page offset, set by foil.js) differs per element and a custom property resolves where it is declared,
+     so every foil element redeclares these; the :root copy is the still pose with --ey = 0. */
+  --oa:calc((var(--ph) + var(--ey,0)*.04)*-8px);
+  --ob:calc((var(--ph)*.7 + var(--ey,0)*.03)*8px);
+  --pg:calc((var(--gl) + var(--ey,0)*.13)*1%) 50%;
+  --holo-a:repeating-linear-gradient(calc(112deg + var(--pv)*.5deg),
+    var(--f0) calc(var(--oa) + 0px),var(--f1) calc(var(--oa) + 70px),var(--f2) calc(var(--oa) + 140px),var(--f3) calc(var(--oa) + 210px),
+    var(--f4) calc(var(--oa) + 280px),var(--f5) calc(var(--oa) + 350px),var(--f6) calc(var(--oa) + 420px),var(--f7) calc(var(--oa) + 490px),var(--f0) calc(var(--oa) + 560px));
+  --metal-foil-size:300% 100%,100% 100%,220% 100%,100% 100%;
+  --fill-a:repeating-linear-gradient(calc(112deg + var(--pv)*.5deg),
+    var(--p0) calc(var(--oa) + 0px),var(--p1) calc(var(--oa) + 70px),var(--p2) calc(var(--oa) + 140px),var(--p3) calc(var(--oa) + 210px),
+    var(--p4) calc(var(--oa) + 280px),var(--p5) calc(var(--oa) + 350px),var(--p6) calc(var(--oa) + 420px),var(--p7) calc(var(--oa) + 490px),var(--p0) calc(var(--oa) + 560px));
+  /* Sheen: soft bright ridges crossing the colour at another angle and speed. This is what makes foil look metallic. */
+  --sheen:repeating-linear-gradient(calc(68deg - var(--pv)*.4deg),
+    transparent calc(var(--ob) + 0px),var(--ridge) calc(var(--ob) + 70px),transparent calc(var(--ob) + 150px),transparent calc(var(--ob) + 230px));
+  --glint-t:linear-gradient(100deg,transparent 38%,var(--spark-t) 50%,transparent 62%);
+  --glint-f:linear-gradient(100deg,transparent 38%,var(--spark-f) 50%,transparent 62%);
+}
+:root{
+  --ph:0;--pv:0;--gl:100;   /* moved by foil.js; these defaults are the still pose, with no glint in view */
+  /* Crinkled-foil grain, mid grey so it can be laid over a fill with soft-light. */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 .55'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Layer order for text and rings: glint, sheen, colour. Only the glint tiles (300% wide and transparent at both edges, so no seam). */
+  --foil-size:300% 100%,100% 100%,100% 100%;
+}
+@property --hot{syntax:"<number>";inherits:false;initial-value:0}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%;transition:background-color .4s}
+body{margin:0;color:var(--ink);font:400 1.2rem/1.65 var(--body);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:color-mix(in srgb,var(--f2) 38%,transparent);color:inherit}
+.wrap{max-width:64rem;margin:0 auto;padding:0 var(--gut)}
+
+/* Sprinkle canvas. 100vh is the large viewport on tablets, so the canvas never resizes while the toolbar slides. */
+#bg{position:fixed;top:0;left:0;width:100%;height:100vh;z-index:-1;pointer-events:none;transform:translateZ(0)}
+@supports (height:100lvh){#bg{height:100lvh}}
+
+/* ==========================================================================
+   Foil text: glint over two crossing flows, clipped to the letters.
+   The padding and negative margin stop italic descenders and overhangs from being clipped.
+   ========================================================================== */
+h1,h2,h3,nav b,.th span{
+  background-image:var(--glint-t),var(--sheen),var(--metal-prism),var(--foil-metal);background-size:var(--metal-foil-size);background-position:var(--pg),0 0,var(--oa) 0,0 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  font-family:var(--display);font-style:italic;font-weight:400;
+}
+h1,h2,h3{line-height:1.04;margin:0;padding:.02em .06em .14em;margin:-.02em -.06em -.14em}
+h1{font-size:clamp(2.6rem,6.2vw,4.7rem);letter-spacing:-.015em;max-width:13ch;text-wrap:balance}
+h2{font-size:clamp(2.2rem,4.5vw,3.2rem)}
+h3{font-size:1.9rem}
+nav b{font-size:1.5rem;margin-right:auto;padding:.1em .06em}
+
+/* ==========================================================================
+   Foil ring: a 1px holographic border. Shared by every bordered control and container.
+   Rendered as a masked pseudo-element so it can transition (gradient borders cannot).
+   Cards keep a faint ring at rest; controls and certificate tiles light up on hover or focus.
+   ========================================================================== */
+.btn,.chip,.tt,.card,.cert,dialog,#ed{position:relative}
+.btn::before,.chip::before,.tt::before,.card::before,.cert::before,dialog::before,#ed::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;z-index:3;
+  background-image:var(--glint-t),var(--sheen),var(--metal-prism),var(--foil-metal);background-size:var(--metal-foil-size);background-position:var(--pg),0 0,var(--oa) 0,0 0;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  opacity:0;transition:opacity .3s;
+}
+dialog::before,#ed::before{opacity:.7}
+.card::before{opacity:.45}
+
+/* Light that follows the pointer: a soft holographic wash under the cursor on cards and tiles. */
+.card::after,.cert::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background-image:var(--holo-a);
+  -webkit-mask:radial-gradient(circle 15rem at var(--hx,50%) var(--hy,50%),#000,transparent 72%);
+  mask:radial-gradient(circle 15rem at var(--hx,50%) var(--hy,50%),#000,transparent 72%);
+  opacity:calc(var(--hot,0)*var(--wash))}
+.btn,.chip,.tt,.card,.cert{transition:--hot .35s}
+.btn:not(.main),.chip:not([aria-pressed=true]),.cb b,.cb .kind,.tags li{
+  background-image:var(--glint-t),var(--sheen),var(--metal-prism),var(--foil-metal);background-size:var(--metal-foil-size);background-position:var(--pg),0 0,var(--oa) 0,0 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent
+}
+.chip[aria-pressed=true]::before,.btn.main::before{display:none}
+@media(hover:hover){
+  .btn:hover::before,.chip:hover::before,.tt:hover::before,.card:hover::before,.cert:hover::before{opacity:1}
+}
+.btn:focus-visible::before,.chip:focus-visible::before,.tt:focus-visible::before,.cert:focus-visible::before{opacity:1}
+
+/* ==========================================================================
+   Navigation
+   ========================================================================== */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line)}
+@media(hover:hover) and (pointer:fine){nav{backdrop-filter:blur(12px) saturate(1.25)}}
+nav .wrap{display:flex;gap:1.75rem;align-items:center;height:var(--nav-h)}
+nav a{position:relative;font-size:1.02rem;font-weight:500;letter-spacing:.01em;text-decoration:none;color:var(--mute);padding:.25rem 0;transition:color .2s}
+nav a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:0;transition:width .3s;
+  background-image:var(--holo-a)}
+nav a:hover{color:var(--head)}
+nav a:hover::after{width:100%}
+/* Scroll progress, drawn by the browser where animation-timeline is supported. */
+@supports(animation-timeline:scroll()){
+  nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background-image:var(--holo-a);
+    transform:scaleX(0);transform-origin:0 50%;animation:prog linear both;animation-timeline:scroll(root)}
+  @keyframes prog{to{transform:scaleX(1)}}
+}
+.tt{width:2.15rem;height:2.15rem;border-radius:50%;border:1px solid var(--line-2);background:none;cursor:pointer;font-size:1rem;line-height:1;padding:0;display:grid;place-items:center}
+
+/* ==========================================================================
+   Buttons and chips (pills)
+   ========================================================================== */
+.btn,.chip{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border-radius:var(--r-ctl);border:1px solid var(--line-2);background:none;color:var(--ink);
+  font-family:var(--body);font-weight:500;letter-spacing:.01em;text-decoration:none;cursor:pointer;
+  transition:border-color .2s,transform .25s,color .2s,--hot .35s}
+.btn{padding:.72rem 1.5rem;font-size:1.05rem}
+.chip{padding:.42rem 1.05rem;font-size:.98rem}
+@media(hover:hover){.btn:hover{transform:translateY(-2px)}.btn:not(.main):hover,.chip:hover{border-color:transparent}}
+/* Solid foil: spotlight, glint, grain, then the two pastel flows. The grain is blended in with soft-light so it reads as crinkle, not noise. */
+.btn.main,.chip[aria-pressed=true]{
+  background-image:radial-gradient(circle at var(--hx,50%) var(--hy,50%),rgb(255 255 255/calc(var(--hot,0)*.55)),transparent 62%),var(--glint-f),var(--grain),var(--sheen),var(--fill-a);
+  background-size:100% 100%,300% 100%,140px 140px,100% 100%,100% 100%;
+  background-position:0 0,var(--pg),0 0,0 0,0 0;
+  background-repeat:no-repeat,repeat,repeat,repeat,repeat;
+  background-blend-mode:normal,normal,soft-light,normal,normal;
+  color:var(--on-fill);border-color:var(--edge)}
+.btns,.chips{display:flex;flex-wrap:wrap;gap:.6rem}
+.btns{gap:.75rem}
+.btn:not(.main),.chip:not([aria-pressed=true]){background-image:var(--glint-t),var(--sheen),var(--metal-prism),var(--foil-metal);background-size:var(--metal-foil-size);background-position:var(--pg),0 0,var(--oa) 0,0 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+.hero{min-height:calc(100svh - var(--nav-h));display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,.92fr);grid-template-rows:1fr auto;align-items:center;
+  column-gap:clamp(2rem,7vw,7rem);padding-top:clamp(3.5rem,9vh,7rem);padding-bottom:1.5rem;position:relative}
+.hero>div:first-child{grid-column:1;grid-row:1;position:relative;z-index:1}
+.hero>div:last-child{grid-column:1/-1;grid-row:2;position:relative;z-index:1}
+.cap{font:italic 500 1.05rem var(--body);color:var(--mute);margin:0 0 1.25rem}
+.hero #bio{max-width:27rem;color:var(--mute);margin:1.25rem 0 1.75rem}
+.route{width:100%;height:auto;margin-top:2rem;overflow:visible}
+.route .line{stroke:url(#rg);stroke-width:1.25;stroke-dasharray:800;stroke-dashoffset:800;animation:draw 2.8s ease-out .3s forwards}
+.route circle{fill:var(--bg);stroke:url(#rg);stroke-width:1.4}
+.route text{font:italic 14px var(--body);fill:var(--mute)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.colo{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.25rem 0 0;padding-top:1rem;border-top:1px solid var(--line);color:var(--mute);font-style:italic;font-size:1.02rem}
+
+/* ==========================================================================
+   Sections. The divider is a foil hairline inset to the content width, so it lines up with everything else.
+   ========================================================================== */
+main{counter-reset:fig 1}
+section{scroll-margin-top:var(--nav-h)}
+section>.wrap,footer>.wrap{position:relative}
+section>.wrap{padding-block:5rem}
+section>.wrap::before,footer>.wrap::before{content:"";position:absolute;top:0;left:var(--gut);right:var(--gut);height:1px;opacity:.6;
+  background-image:var(--glint-t),var(--sheen),var(--holo-a);background-size:var(--foil-size);background-position:var(--pg),0 0,0 0;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+section h2::before{counter-increment:fig;content:"fig. " counter(fig,upper-roman) " \2014  " attr(data-sub);display:block;font:italic 500 1.05rem var(--body);color:var(--mute);margin-bottom:.5rem}
+.lead{color:var(--mute);max-width:36rem;margin:.9rem 0 1.9rem}
+
+/* ==========================================================================
+   Projects
+   ========================================================================== */
+#plist{margin-top:2.25rem}
+.stop{display:grid;grid-template-columns:2.25rem 1fr;gap:1.25rem}
+.rail{position:relative}
+.rail::before{content:"";position:absolute;left:50%;top:0;bottom:-2.5rem;width:1px;background:linear-gradient(var(--line-2),var(--line))}
+.stop:last-child .rail::before{bottom:50%}
+.rail i{position:absolute;left:50%;top:1.85rem;width:15px;height:15px;margin-left:-7px;border-radius:50%;border:1.5px solid transparent;
+  background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--holo-a) border-box}
+.card{background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);border-radius:var(--r-box);padding:1.9rem;margin-bottom:2.5rem}
+.card .role{font:italic 500 1.02rem var(--body);color:var(--accent);margin:0 0 .5rem}
+.card p{margin:.8rem 0;max-width:42rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;padding:0;margin:1rem 0;list-style:none}
+.tags li{font-style:italic;font-size:.98rem;padding:.08rem .8rem;border:1px solid var(--line);border-radius:var(--r-ctl);color:var(--mute)}
+.links{display:flex;gap:1.5rem;flex-wrap:wrap}.links:empty{display:none}
+.links a{text-decoration:none;padding-bottom:.1rem;background-image:var(--holo-a);background-size:100% 1px;background-position:0 100%;background-repeat:no-repeat}
+
+/* ==========================================================================
+   Certifications
+   ========================================================================== */
+.bar{display:flex;gap:1rem;flex-wrap:wrap;justify-content:space-between;align-items:center}
+input,select,textarea{font-size:1rem;padding:.55rem .9rem;border:1px solid var(--line-2);border-radius:var(--r-in);background:var(--surface);transition:border-color .2s,box-shadow .2s}
+input[type=search]{border-radius:var(--r-ctl);padding-inline:1.15rem}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+::placeholder{color:var(--mute);opacity:.8}
+#kchips{margin-top:.75rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1.1rem;margin-top:1.5rem;counter-reset:pl}
+.cert{--tilt-x:0deg;--tilt-y:0deg;counter-increment:pl;display:flex;flex-direction:column;text-align:left;background:color-mix(in srgb,var(--surface) 94%,transparent);
+  border:1px solid var(--line);border-radius:var(--r-box);padding:0;cursor:pointer;color:var(--ink);transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transform-style:preserve-3d;will-change:transform;
+  transition:transform .22s ease,box-shadow .25s,--hot .35s}
+@media(hover:hover){.cert:hover{transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(-4px);box-shadow:var(--lift)}}
+.th{position:relative;flex:none;height:9.5rem;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line);
+  border-radius:calc(var(--r-box) - 1px) calc(var(--r-box) - 1px) 0 0;
+  background:radial-gradient(120% 100% at 15% 0%,color-mix(in srgb,var(--p5) 16%,transparent),transparent 60%),
+             radial-gradient(110% 100% at 100% 100%,color-mix(in srgb,var(--p1) 14%,transparent),transparent 62%),var(--surface-2)}
+.th::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.48;mix-blend-mode:screen;transition:opacity .3s}
+.th img{position:relative;z-index:0}.th span{position:relative;z-index:2}
+.cert.effect-vmax .th::before{background-image:
+  radial-gradient(ellipse at var(--hx,50%) var(--hy,50%),rgba(255,255,255,.68),transparent 48%),
+  repeating-linear-gradient(118deg,transparent 0 15px,rgba(255,255,255,.24) 16px,transparent 18px 31px),
+  linear-gradient(115deg,rgba(255,45,135,.46),rgba(255,219,76,.3) 22%,rgba(82,255,213,.4) 43%,rgba(71,131,255,.48) 64%,rgba(205,91,255,.42) 82%,rgba(255,45,135,.46));background-size:100% 100%,220% 100%,240% 240%;background-position:center,0 0,0% 50%}
+.cert.effect-shiny-vault .th::before{opacity:.42;background-image:
+  radial-gradient(circle at 18% 28%,rgba(255,255,255,.9) 0 1px,transparent 2px),radial-gradient(circle at 76% 66%,rgba(255,255,255,.8) 0 1px,transparent 2px),
+  repeating-linear-gradient(135deg,transparent 0 8px,rgba(255,255,255,.16) 9px,transparent 10px 18px),
+  linear-gradient(125deg,rgba(120,255,245,.25),rgba(255,255,255,.5) 30%,rgba(190,130,255,.3) 56%,rgba(255,222,240,.45) 76%,rgba(120,255,245,.25));background-size:31px 31px,43px 43px,180% 100%,220% 220%;background-position:0 0,11px 8px,0 0,0% 50%}
+@media(hover:hover) and (pointer:fine){.cert.effect-vmax:hover .th::before,.cert.effect-vmax:focus-visible .th::before,.cert.effect-shiny-vault:hover .th::before,.cert.effect-shiny-vault:focus-visible .th::before{opacity:.8;animation:card-foil-flow 7s ease-in-out infinite alternate}}
+@keyframes card-foil-flow{to{background-position:100% 50%,100% 0,100% 50%}}
+.th span{font-size:2.8rem;line-height:1.2;padding:0 .1em}
+.th::after{content:"pl. " counter(pl,decimal-leading-zero);position:absolute;z-index:3;left:.8rem;bottom:.7rem;font:italic 500 .88rem var(--body);color:var(--mute);
+  padding:.02rem .6rem;border-radius:var(--r-ctl);background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.th img{width:100%;height:100%;object-fit:cover;filter:grayscale(.85);transition:filter .3s}
+@media(hover:hover){.cert:hover .th img{filter:none}}
+.cert.badge .th img{object-fit:contain;padding:1rem}
+.cb{padding:1rem 1.15rem 1.15rem}
+.cb b{display:block;font:italic 400 1.45rem/1.2 var(--display);color:var(--head)}
+.cb span:not(.kind){display:block;color:var(--mute);font-size:1rem}
+.cb .kind{display:block;margin-top:.55rem;color:var(--accent);font:italic 500 .98rem var(--body)}
+
+/* ==========================================================================
+   Dialog
+   ========================================================================== */
+dialog{width:min(54rem,92vw);max-height:92dvh;overflow:visible;border:1px solid var(--line-2);border-radius:var(--r-box);background:var(--surface);color:var(--ink);padding:1.5rem}
+dialog::backdrop{background:var(--scrim)}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem}.dh p{margin:.25rem 0 0;color:var(--mute)}
+#db img{max-width:100%;max-height:68vh;display:block;margin:0 auto;border-radius:var(--r-in)}
+#db iframe{width:100%;height:68vh;border:0;border-radius:var(--r-in);background:#fff}
+#db .none{padding:2rem;text-align:center;color:var(--mute);border:1px dashed var(--line-2);border-radius:var(--r-in)}
+#dv{margin-top:1rem}
+
+/* ==========================================================================
+   Quick-add editor (?edit)
+   ========================================================================== */
+#ed{position:fixed;right:1.4rem;bottom:1.4rem;width:20rem;max-height:90dvh;overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-box);padding:1rem;z-index:70;display:grid;gap:.6rem}
+#ed::before{display:none}
+#ed label{display:grid;gap:.2rem;font-size:.95rem}#ed p{margin:0;font-size:.9rem;color:var(--mute)}#e-o{font:12px monospace}
+.f{display:grid;gap:.6rem}.f[hidden],.chips[hidden],#ed[hidden]{display:none}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+footer>.wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:2.5rem 3.5rem;color:var(--mute);font-style:italic;font-size:1.02rem}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media(max-width:52rem){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero>div:first-child{max-width:36rem}.hero>div:last-child{grid-column:1}.hero #bio{max-width:31rem}
+}
+@media(max-width:36rem){
+  nav .wrap{gap:.85rem}nav a{font-size:.92rem}nav b{font-size:1.3rem}.tt{flex:none;width:1.9rem;height:1.9rem}
+  .hero{padding-top:3rem;padding-bottom:1.25rem;row-gap:1rem}.hero #bio{font-size:1.08rem}.hero .btn{padding:.65rem 1.15rem;font-size:.98rem}
+  .route{margin-top:.8rem}.route text{font-size:22px}.route #s1,.route #s3{display:none}.colo{font-size:.94rem}
+  .stop{grid-template-columns:1.5rem 1fr;gap:.75rem}.card{padding:1.25rem}
+  #ed{left:1.4rem;width:auto}.bar input{width:100%}
+  section>.wrap{padding-block:4rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .route .line{animation:none;stroke-dashoffset:0}html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important}
+  .btn:hover,.cert:hover{transform:none}
+  .cert.effect-vmax .th::before,.cert.effect-shiny-vault .th::before{animation:none!important}
+  nav::after{display:none}
+}
+@media(hover:none),(pointer:coarse){.cert{will-change:auto;transform:none}.cert .th::before{opacity:.3}}
+
+/* ==========================================================================
+   Background (resume) block
+   ========================================================================== */
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:1.1rem;margin-top:2rem;align-items:start}
+.bgrid .card{margin:0}
+@media(min-width:52rem){
+  .bgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .bgrid .skl{grid-column:2;grid-row:1/span 2}
+  .bgrid .edu,.bgrid .trn{grid-column:1}
+}
+.bgrid h3{margin-bottom:1.1rem}
+.item+.item{margin-top:1.1rem;padding-top:1.1rem;border-top:1px solid var(--line)}
+.skl .item+.item{margin-top:.9rem;padding-top:0;border-top:0}
+.item b{display:block;font:italic 400 1.3rem/1.25 var(--display);color:var(--head)}
+.item span{display:block;font-size:1rem}
+.item .m{color:var(--accent);font-style:italic;font-weight:500}
+.item .d{color:var(--mute);margin-top:.35rem}
+.item .tags{margin:.5rem 0 0}
+@media(max-width:32rem){nav b{display:none}nav .wrap{justify-content:space-between}}

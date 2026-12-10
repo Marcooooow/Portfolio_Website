@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light"><meta name="theme-color" content="#07080B">
+<title>Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("theme")}catch(e){}var th=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=th;if(th==="light")document.querySelector('meta[name="theme-color"]').content="#F7F6F9"</script>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<nav><div class="wrap"><b id="nm"></b><a href="#projects">Projects</a><a href="#certs">Certifications</a><a href="#background">Background</a><a href="#contact">Contact</a><button class="tt" id="tt" type="button" aria-label="Switch between dark and light theme">◐</button></div></nav>
+<header class="wrap hero">
+<div><p class="cap" id="cap"></p><h1 id="hl"></h1><p id="bio"></p>
+<div class="btns"><a class="btn main" href="#projects">See my projects</a><a class="btn" id="cv" href="#">Download resume</a></div></div>
+<div><svg class="route" viewBox="0 0 800 80" role="img" aria-label="Timeline of stages">
+<defs><linearGradient id="rg" gradientUnits="userSpaceOnUse" spreadMethod="repeat" x1="0" y1="0" x2="800" y2="0"><stop offset="0" style="stop-color:var(--f0)"/><stop offset="0.13" style="stop-color:var(--f1)"/><stop offset="0.26" style="stop-color:var(--f2)"/><stop offset="0.39" style="stop-color:var(--f3)"/><stop offset="0.52" style="stop-color:var(--f4)"/><stop offset="0.64" style="stop-color:var(--f5)"/><stop offset="0.76" style="stop-color:var(--f6)"/><stop offset="0.88" style="stop-color:var(--f7)"/><stop offset="1" style="stop-color:var(--f0)"/></linearGradient></defs>
+<path class="line" d="M6 24 H794"/>
+<circle cx="6" cy="24" r="5"/><circle cx="203" cy="24" r="5"/><circle cx="400" cy="24" r="5"/><circle cx="597" cy="24" r="5"/><circle cx="794" cy="24" r="5"/>
+<text id="s0" x="0" y="60"></text><text id="s1" x="203" y="60" text-anchor="middle"></text><text id="s2" x="400" y="60" text-anchor="middle"></text><text id="s3" x="597" y="60" text-anchor="middle"></text><text id="s4" x="800" y="60" text-anchor="end"></text>
+</svg><p class="colo" id="colo"></p></div></header>
+<main>
+<section id="projects"><div class="wrap"><h2 data-sub="selected work">Projects</h2><p class="lead">Filter by category.</p>
+<div class="chips" id="pchips" role="group" aria-label="Filter projects"></div><div id="plist"></div></div></section>
+<section id="certs"><div class="wrap"><h2 data-sub="credentials">Certifications</h2>
+<p class="lead">Select a card to view the certificate or badge.</p>
+<div class="bar"><div class="chips" id="cchips" role="group" aria-label="Filter by type"></div>
+<input id="q" type="search" placeholder="Search by name or issuer" aria-label="Search certifications"></div>
+<div class="chips" id="kchips" role="group" aria-label="Filter by category"></div>
+<div class="grid" id="cgrid"></div><p class="lead" id="cnone" hidden>Nothing matches that search.</p></div></section>
+<section id="background"><div class="wrap"><h2 data-sub="resume">Background</h2><p class="lead">Education, skills and training.</p>
+<div class="bgrid" id="bgrid"></div></div></section>
+<section id="contact"><div class="wrap"><h2 data-sub="correspondence">Contact</h2><p class="lead">Hiring for an internship or entry-level role? Send me a message.</p>
+<div class="btns" id="cbtns"></div></div></section>
+</main>
+<footer><div class="wrap"><span>© 2026 <span id="fn"></span></span><span>Portfolio · Quezon City</span></div></footer>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><div><h3 id="dt"></h3><p id="dm"></p></div><button class="btn" id="dx" aria-label="Close">Close</button></div>
+<div id="db"></div><div class="links" id="dv"></div></dialog>
+<aside id="ed" hidden><h3>Add to site</h3>
+<label>Add a<select id="e-k"><option value="cert">Certificate or badge</option><option value="proj">Project</option></select></label>
+<label>Title<input id="e-t"></label>
+<label>Category<input id="e-c" list="cats" placeholder="Pick one or type a new one"></label><datalist id="cats"></datalist>
+<div class="f cert-f"><label>Issuer<input id="e-i"></label>
+<label>Type<select id="e-y"><option>certificate</option><option>badge</option><option>simulation</option></select></label>
+<label>Date<input id="e-d" placeholder="2026-10"></label><label>Verify link<input id="e-v" placeholder="https://"></label>
+<label>Image or PDF<input id="e-f" type="file" accept="image/*,.pdf"></label></div>
+<div class="f proj-f" hidden><label>Role<input id="e-r" placeholder="Thesis · solo"></label>
+<label>Description<textarea id="e-b" rows="3"></textarea></label>
+<label>Tags, separated by commas<input id="e-g"></label><label>Link<input id="e-l" placeholder="https://"></label></div>
+<button class="btn main" id="e-a">Preview on page</button>
+<p>Then paste this into the matching list in <code>data.js</code>. For a certificate, also save the file in <code>assets/certs/</code>.</p>
+<textarea id="e-o" readonly rows="5"></textarea><button class="btn" id="e-cp">Copy entry</button></aside>
+<script src="bg.js"></script><script src="foil.js"></script><script src="data.js"></script><script src="config.js"></script><script type="module" src="app.js"></script></body></html>
