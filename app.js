@@ -34,7 +34,7 @@ $("#cnone").hidden=list.length>0;
 $("#cgrid").replaceChildren(...list.map(c=>h("button",{class:`cert ${c.type}${c.type==="certificate"?" effect-vmax":c.type==="badge"?" effect-shiny-vault":""}`,type:"button",style:`--c:var(--${tint(c.issuer)})`,onclick:e=>open(c,e),
 onpointermove:e=>{if(e.pointerType==="touch"||!matchMedia("(pointer:fine)").matches||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;e.currentTarget.style.setProperty("--tilt-x",`${(-y*7).toFixed(2)}deg`);e.currentTarget.style.setProperty("--tilt-y",`${(x*7).toFixed(2)}deg`)},
 onpointerleave:e=>{e.currentTarget.style.setProperty("--tilt-x","0deg");e.currentTarget.style.setProperty("--tilt-y","0deg")},"aria-label":"View "+c.title},
-h("div",{class:"th"},c.file&&!c.pdf&&!isPdf(c.file)?h("img",{src:c.file,alt:""}):h("span",{text:(c.issuer.includes(" ")?c.issuer.split(/\s+/).map(w=>w[0]).join("").slice(0,3):c.issuer.slice(0,2)).toUpperCase()})),
+h("div",{class:"th"},(c.thumbnail||(c.file&&!c.pdf&&!isPdf(c.file)))?h("img",{src:c.thumbnail||c.file,alt:""}):h("span",{text:(c.issuer.includes(" ")?c.issuer.split(/\s+/).map(w=>w[0]).join("").slice(0,3):c.issuer.slice(0,2)).toUpperCase()})),
 h("div",{class:"cb"},h("b",{text:c.title}),h("span",{text:[c.issuer,c.date].filter(Boolean).join(" · ")}),h("span",{class:"kind",text:[cap(c.type),c.category].filter(Boolean).join(" · ")})))))};
 $("#q").oninput=e=>{term=e.target.value;drawCerts()};drawCerts();
 $("#dx").onclick=()=>$("#dlg").close();$("#dlg").onclick=e=>{if(e.target.id==="dlg")$("#dlg").close()};

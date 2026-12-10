@@ -70,10 +70,13 @@ window.SITE = {
   // file: put the image or PDF in assets/certs/ and write its path. Leave "" until you have it.
   certs: [
     { title: "Java Fundamentals", issuer: "Oracle", type: "certificate", category: "Software", date: "", file: "", verify: "" },
-    { title: "MOS Excel 2019 Associate", issuer: "Microsoft", type: "certificate", category: "Productivity", date: "", file: "", verify: "" },
-    { title: "MOS Word 2019 Associate", issuer: "Microsoft", type: "certificate", category: "Productivity", date: "", file: "", verify: "" },
+    { title: "MOS Excel 2019 Associate", issuer: "Microsoft", type: "certificate", category: "Productivity", date: "2023-12-21", file: "assets/certs/microsoft-excel-2019-associate.pdf", thumbnail: "assets/certs/microsoft-excel-2019-associate.jpg", verify: "" },
+    { title: "MOS Word 2019 Associate", issuer: "Microsoft", type: "certificate", category: "Productivity", date: "2025-02-15", file: "assets/certs/microsoft-word-2019-associate.pdf", thumbnail: "assets/certs/microsoft-word-2019-associate.jpg", verify: "" },
     { title: "AI Fluency", issuer: "Anthropic", type: "certificate", category: "AI", date: "", file: "", verify: "" },
-    { title: "JPMorgan Chase virtual experience", issuer: "Forage", type: "simulation", category: "Finance", date: "", file: "", verify: "" }
+    { title: "Software Engineering Job Simulation", issuer: "Forage · JPMorgan Chase", type: "simulation", category: "Software", date: "2026-07-29", file: "assets/certs/jpmorgan-software-engineering-simulation.pdf", thumbnail: "assets/certs/jpmorgan-software-engineering-simulation.jpg", verify: "" },
+    { title: "Digital Skills: Data Analysis & Storytelling", issuer: "Springpod · Amazon", type: "certificate", category: "Data", date: "2026-08-04", file: "assets/certs/springpod-amazon-data-storytelling.pdf", thumbnail: "assets/certs/springpod-amazon-data-storytelling.jpg", verify: "" },
+    { title: "Data Analytics with Barclays", issuer: "Springpod · Barclays", type: "certificate", category: "Data", date: "2026-08-06", file: "assets/certs/springpod-barclays-data-analytics.pdf", thumbnail: "assets/certs/springpod-barclays-data-analytics.jpg", verify: "" },
+    { title: "Quantitative Research Job Simulation", issuer: "Forage · JPMorgan Chase", type: "simulation", category: "Finance", date: "2026-07-31", file: "assets/certs/jpmorgan-quantitative-research-simulation.pdf", thumbnail: "assets/certs/jpmorgan-quantitative-research-simulation.jpg", verify: "" }
     // Example badge:
     // { title: "Data Engineering Foundations", issuer: "IBM SkillsBuild", type: "badge", category: "Data", date: "2026-10", file: "assets/certs/ibm-de.png", verify: "https://www.credly.com/..." },
   ]
