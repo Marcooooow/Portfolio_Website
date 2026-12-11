@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light"><meta name="theme-color" content="#07080B">
 <title>Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem("theme")}catch(e){}var th=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=th;if(th==="light")document.querySelector('meta[name="theme-color"]').content="#F7F6F9"</script>
+<script>try{var t=localStorage.getItem("theme"),lo=localStorage.getItem("perf")}catch(e){}var n=navigator;if(lo||n.hardwareConcurrency<=2||n.deviceMemory<=2||(n.connection&&n.connection.saveData))document.documentElement.dataset.perf="lite";var th=t||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=th;if(th==="light")document.querySelector('meta[name="theme-color"]').content="#F1EEE5"</script>
 <link rel="stylesheet" href="styles.css"></head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>

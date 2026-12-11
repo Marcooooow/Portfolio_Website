@@ -12,7 +12,8 @@
   const IDLE = 2.4;        // colour flow, phase units per second when nothing is happening
   const SWEEP = 17;        // glint speed, units per second (one pass roughly every nine seconds)
   const PERIOD = 150;      // the glint tile repeats every 150 units
-  const GAP = coarse ? 50 : 30;   // fewer global gradient updates on touch devices
+  const lite = () => root.dataset.perf === "lite";
+  const gap = () => lite() ? 100 : coarse ? 50 : 30;   // fewer global gradient updates on touch and low-end devices
   const wrap = (v, m) => ((v % m) + m) % m;
 
   const route = document.getElementById("rg");   // the hero route line's gradient
@@ -29,19 +30,23 @@
     rs.setProperty("--ph", ph.toFixed(2));
     rs.setProperty("--pv", pv.toFixed(2));
     rs.setProperty("--gl", gl.toFixed(2));
+    rs.setProperty("--dx", ((px - .5) * 3 + Math.sin(clock / 9) * .6).toFixed(2) + "px");
     if (route) route.setAttribute("gradientTransform", `translate(${(-ph * 5).toFixed(1)} 0)`);
   }
 
+  let lr = 0, ft = 0, fn = 0;
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    if (coarse && now - wrote < GAP) return;
+    const fr = now - lr; lr = now;
+    if (!lite() && fr < 250 && ++fn > 20) { ft += fr; if (fn === 140) { if (ft / 120 > 40) { root.dataset.perf = "lite"; try { localStorage.perf = "lite"; } catch (e) {} dispatchEvent(new Event("perf")); } ft = fn = 0; } }
+    if ((coarse || lite()) && now - wrote < gap()) return;
     const dt = Math.min(.1, (now - last) / 1000 || .016);
     last = now;
     clock += dt;
     sy += (scrollY - sy) * (1 - Math.exp(-dt / .16));    // eased, so a flick of the wheel leaves a trail of colour
     px += (tx - px) * (1 - Math.exp(-dt / .35));
     py += (ty - py) * (1 - Math.exp(-dt / .35));
-    if (now - wrote >= GAP) { write(); wrote = now; }
+    if (now - wrote >= gap()) { write(); wrote = now; }
   }
   const start = () => { if (still || raf || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(loop); };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };

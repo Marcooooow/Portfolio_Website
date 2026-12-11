@@ -7,7 +7,7 @@
   const ctx = canvas.getContext("2d", { alpha: true });
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = matchMedia("(pointer: coarse)").matches;
-  const frameMs = coarse ? 1000 / 30 : 0;
+  const frameMs = () => coarse || html.dataset.perf === "lite" ? 1000 / 30 : 0;
   const light = () => html.dataset.theme === "light";
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -371,10 +371,12 @@
     ctx.globalAlpha = 1;
   }
 
+  let lastPaint = 0;
   function loop(now) {
     rafId = requestAnimationFrame(loop);
+    if (now - lastPaint < frameMs()) return;
     const dt = clamp((now - last) / 16.667 || 1, .2, 2.5);
-    last = now;
+    last = lastPaint = now;
     render(now, true, dt);
   }
   const start = () => { if (still || rafId || document.hidden) return; last = performance.now(); rafId = requestAnimationFrame(loop); };
@@ -428,7 +430,7 @@
     html.dataset.theme = theme;
     try { localStorage.setItem("theme", theme); } catch (_) { /* Storage may be unavailable. */ }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === "light" ? "#F7F6F9" : "#07080B";
+    if (meta) meta.content = theme === "light" ? "#F1EEE5" : "#07080B";
     paintStatic();
   });
 })();
