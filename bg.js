@@ -145,16 +145,18 @@
     const title = clamp(Math.min(W * .115, H * .085), 34, 82);
     const sub = clamp(Math.min(W * .045, H * .04), 15, 25);
     paint.textAlign = "center"; paint.textBaseline = "middle"; paint.lineCap = "round";
-    paint.strokeStyle = "#fff"; paint.lineWidth = Math.max(3, title * .07);
-    paint.font = `italic 600 ${title}px Georgia, serif`;
+    paint.strokeStyle = "#fff"; paint.fillStyle = "#fff"; paint.lineJoin = "round"; paint.lineWidth = Math.max(2, title * .035);
+    paint.font = `italic 700 ${title}px Georgia, serif`;
+    paint.fillText("hello??", W / 2, H / 2 - title * .35);
     paint.strokeText("hello??", W / 2, H / 2 - title * .35);
-    paint.lineWidth = Math.max(2.5, sub * .12);
-    paint.font = `italic ${sub}px Georgia, serif`;
+    paint.lineWidth = Math.max(1.5, sub * .055);
+    paint.font = `italic 600 ${sub}px Georgia, serif`;
+    paint.fillText("Are you still there?", W / 2, H / 2 + title * .55);
     paint.strokeText("Are you still there?", W / 2, H / 2 + title * .55);
     const pixels = paint.getImageData(0, 0, type.width, type.height).data, candidates = [];
     const step = 2;
     for (let y = 0; y < type.height; y += step) for (let x = 0; x < type.width; x += step) {
-      if (pixels[(y * type.width + x) * 4 + 3] > 80) candidates.push([x, y]);
+      if (pixels[(y * type.width + x) * 4 + 3] > 40) candidates.push([x, y]);
     }
     const rnd = rng(90117), result = [];
     for (let i = 0; i < count; i++) {
@@ -270,7 +272,7 @@
       const nx = dx / d, ny = dy / d;
 
       if (simulate) {
-        let wa = 1 - d / pull; wa = wa > 0 ? wa * wa * (3 - 2 * wa) : 0;
+        let wa = live || atPtr ? 1 - d / pull : 0; wa = wa > 0 ? wa * wa * (3 - 2 * wa) : 0;
         wa *= 1 - be;
         const k = .0016 * (1 - .8 * wa) + (tg ? .028 * be * p.kj : 0);
         let ax = (hx - p.x) * k, ay = (hy - p.y) * k;
@@ -283,7 +285,7 @@
         p.x += p.vx * dt; p.y += p.vy * dt;
       } else { p.x = hx; p.y = hy; }
 
-      let w = 1 - d / glowR; w = w > 0 ? w * w * (3 - 2 * w) : 0;
+      let w = live || atPtr ? 1 - d / glowR : 0; w = w > 0 ? w * w * (3 - 2 * w) : 0;
       if (tg) w *= 1 - be;
       if (burst) {
         const strength = clamp(1 - (t - burst.at) / 620, 0, 1);
